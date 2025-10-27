@@ -6,7 +6,7 @@ from appconfig import env_config
 
 class LLMApp:
 
-    def __init__(self, api_key=None, model="llama-3.3-70b-versatile"):
+    def __init__(self, groq_api_key=None, model="llama-3.3-70b-versatile"):
         
         """
         Initialize the LLM application
@@ -17,11 +17,11 @@ class LLMApp:
             conversation_history: List of converstaions in a session
         """
 
-        self.api_key = api_key or env_config.groq_api_key
-        if not self.api_key:
+        self.groq_api_key = groq_api_key or env_config.groq_api_key
+        if not self.groq_api_key:
             raise ValueError("Groq API key must be provided or set in `GROQ_API_KEY` environment variable")
         
-        self.client = Groq(api_key=self.api_key)
+        self.client = Groq(api_key=self.groq_api_key)
         self.model = model
         self.conversation_history = []
 
@@ -39,7 +39,12 @@ class LLMApp:
             The assistant's response text
         """
 
-        messages = []
+        messages = [
+            {
+                "role": "system",
+                "content": "Your name is SOLOAI, an AI assistant that helps users with their questions. Give concise and accurate answers."
+            }
+        ]
 
         # Add system prompt if provided
         if system_prompt:
