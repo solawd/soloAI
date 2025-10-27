@@ -19,8 +19,8 @@ if "llm_app" not in st.session_state:
     st.session_state.llm_app = None
 
 # Title and description
-st.title("SOLOAI LLM Chat Application")
-st.markdown("Chat with a powerful LLM called SOLOAI. Please enter your Groq/OpenAI API key in the sidebar to get started. You can get one for groq at https://console.groq.com/")
+st.title("SOLOAI Chat Application")
+st.markdown("Chat with a powerful LLM called SOLOAI. Please enter your Groq/OpenAI API key in the sidebar to get started. You can get one for groq at https://console.groq.com/ and for OpenAI at https://platform.openai.com/account/api-keys")
 
 # Implement sidebar for configuration
 with st.sidebar:
