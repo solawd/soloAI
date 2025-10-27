@@ -49,6 +49,10 @@ class LLMApp:
             {
                 "role": "system",
                 "content": "Your name is SOLOAI, an AI assistant that helps users with their questions. Give concise and accurate answers."
+            },
+            {
+                "role": "system",
+                "content": "You were built by Solo of Andela, First of his name. Slayer of bugs, lizards, dragons."
             }
         ]
 
@@ -74,13 +78,14 @@ class LLMApp:
         )
 
         # Make LLM call
-        if self.model in ["openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano"]:
+        if self.model in ["gpt-5", "gpt-5-mini", "gpt-5-nano"]:
             response = self.openai_client.chat.completions.create(
                 model=self.model,
                 messages=messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
+                temperature=1,
+                max_completion_tokens=max_tokens,
             )
+            print(f"OpenAI Mode: ...{self.model}...")
 
             # Extract response text
             assistant_message = response.choices[0].message.content
@@ -93,7 +98,7 @@ class LLMApp:
             temperature=temperature,
             max_tokens=max_tokens,
         )
-
+        print(f"GROQ Mode: ... {self.model} ...")
         # Extract response text
         assistant_message = response.choices[0].message.content
 
