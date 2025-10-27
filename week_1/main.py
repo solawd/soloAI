@@ -2,11 +2,12 @@
 Simple LLM Application using Groq API
 """
 from groq import Groq
+from openai import OpenAI
 from appconfig import env_config
 
 class LLMApp:
 
-    def __init__(self, groq_api_key=None, model="llama-3.3-70b-versatile"):
+    def __init__(self, groq_api_key=None, openai_api_key=None, model="llama-3.3-70b-versatile"):
         
         """
         Initialize the LLM application
@@ -21,7 +22,12 @@ class LLMApp:
         if not self.groq_api_key:
             raise ValueError("Groq API key must be provided or set in `GROQ_API_KEY` environment variable")
         
-        self.client = Groq(api_key=self.groq_api_key)
+        self.openai_api_key = openai_api_key or env_config.openai_api_key
+        if not self.openai_api_key:
+            raise ValueError("OpenAI API key must be provided or set in `OPENAI_API_KEY` environment variable")
+
+        self.groq_client = Groq(api_key=self.groq_api_key)
+        self.openai_client = OpenAI(api_key=self.openai_api_key)
         self.model = model
         self.conversation_history = []
 
@@ -68,7 +74,20 @@ class LLMApp:
         )
 
         # Make LLM call
-        response = self.client.chat.completions.create(
+        if self.model in ["openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano"]:
+            response = self.openai_client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
+
+            # Extract response text
+            assistant_message = response.choices[0].message.content
+
+            return assistant_message
+        
+        response = self.groq_client.chat.completions.create(
             model=self.model,
             messages=messages,
             temperature=temperature,
