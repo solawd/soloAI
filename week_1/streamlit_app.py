@@ -6,7 +6,7 @@ from main import LLMApp
 
 # page configuration
 st.set_page_config(
-    page_title="Simple LLM Chat Application",
+    page_title="SOLOAI Chat Application",
     page_icon="🤖",
     layout="centered"
 )
@@ -19,17 +19,22 @@ if "llm_app" not in st.session_state:
     st.session_state.llm_app = None
 
 # Title and description
-st.title("Groq LLM Chat Application")
-st.markdown("Chat with a powerful LLM from Groq. Please enter your Groq API key in the sidebar to get started. You can get one at https://console.groq.com/")
+st.title("SOLOAI LLM Chat Application")
+st.markdown("Chat with a powerful LLM called SOLOAI. Please enter your Groq/OpenAI API key in the sidebar to get started. You can get one for groq at https://console.groq.com/")
 
 # Implement sidebar for configuration
 with st.sidebar:
     st.header("Configuration")
     
-    # API key input
-    api_key = st.sidebar.text_input("Groq API Key", type="password", help="Enter your Groq API key")
-    if not api_key:
-        api_key = LLMApp().api_key
+    # Groq API key input
+    groq_api_key = st.sidebar.text_input("Groq API Key", type="password", help="Enter your Groq API key")
+    if not groq_api_key:
+        groq_api_key = LLMApp().groq_api_key
+    
+    # Openai API key input
+    openai_api_key = st.sidebar.text_input("OpenAI API Key", type="password", help="Enter your OpenAI API key")
+    if not openai_api_key:
+        openai_api_key = LLMApp().openai_api_key
 
     # Model selection
     model = st.selectbox(
@@ -39,6 +44,9 @@ with st.sidebar:
             "llama-3.3-70b-versatile",
             "openai/gpt-oss-120b",
             "openai/gpt-oss-120b",
+            "openai/gpt-5",
+            "openai/gpt-5-mini",
+            "openai/gpt-5-nano"
         ],
         help="Select the model to use"
     )
@@ -77,7 +85,7 @@ with st.sidebar:
 
 if st.session_state.llm_app is None:
     try:
-        st.session_state.llm_app = LLMApp(api_key=api_key, model=model)
+        st.session_state.llm_app = LLMApp(groq_api_key=groq_api_key, openai_api_key=openai_api_key, model=model)
     except Exception as e:
         st.error(f"Error initializing LLM App: {str(e)}")
 
@@ -88,7 +96,7 @@ for message in st.session_state.messages:
 
 # Chat input
 if prompt := st.chat_input("Type your message here..."):
-    if not api_key:
+    if not openai_api_key:
         st.warning("Please enter your Groq API key in the sidebar")
 
     else:
