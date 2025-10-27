@@ -44,9 +44,9 @@ with st.sidebar:
             "llama-3.3-70b-versatile",
             "openai/gpt-oss-120b",
             "openai/gpt-oss-120b",
-            "openai/gpt-5",
-            "openai/gpt-5-mini",
-            "openai/gpt-5-nano"
+            "gpt-5",
+            "gpt-5-mini",
+            "gpt-5-nano"
         ],
         help="Select the model to use"
     )
@@ -97,6 +97,8 @@ for message in st.session_state.messages:
 # Chat input
 if prompt := st.chat_input("Type your message here..."):
     if not openai_api_key:
+        st.warning("Please enter your OPENAI API key in the sidebar")
+    if not groq_api_key:
         st.warning("Please enter your Groq API key in the sidebar")
 
     else:
@@ -113,6 +115,7 @@ if prompt := st.chat_input("Type your message here..."):
         # get assistant's response
         with st.chat_message("assistant"):
             with st.spinner("Thinking..."):
+                st.session_state.llm_app.model = model  # update model in case changed
                 try:
                     response = st.session_state.llm_app.chat(
                         user_message=prompt,
